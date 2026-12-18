@@ -11,7 +11,9 @@ if pgrep -x Obsidian >/dev/null 2>&1; then
     echo "Obsidian is running. Close it first: this test would restart it." >&2
     exit 1
 fi
-SANDBOX="$(mktemp -d)"
+# Resolve links (on a Mac /var is a link to /private/var), because the
+# Quick Action stores the real path of a folder.
+SANDBOX="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'pkill -f "$SANDBOX/proc" 2>/dev/null || true; rm -rf "$SANDBOX"' EXIT
 
 export HOME="$SANDBOX/home" OAV_NO_PAUSE=1 NO_COLOR=1 OPEN_AS_VAULT_QUIET=1
@@ -61,7 +63,19 @@ grep -qx "obsidian://open?vault=bbbbbbbbbbbbbbbb" "$CALLS" || die "known vault n
 pass "known vault opened by id"
 
 mkdir -p "$SANDBOX/proc" "$SANDBOX/Later"
-cp "$(command -v sleep)" "$SANDBOX/proc/Obsidian"
+if [ "$HOST_OS" = "Darwin" ]; then
+    cp "$(command -v sleep)" "$SANDBOX/proc/Obsidian"
+else
+    # Some Linux systems ship a sleep that refuses to run under a new name,
+    # so a small script named "Obsidian" stands in for the app there.
+    cat >"$SANDBOX/proc/Obsidian" <<'EOF'
+#!/bin/sh
+sleep "$1" &
+trap 'kill $! 2>/dev/null; exit 0' TERM INT
+wait
+EOF
+    chmod +x "$SANDBOX/proc/Obsidian"
+fi
 "$SANDBOX/proc/Obsidian" 300 &
 sleep 0.3
 /bin/bash -c "$COMMAND" quick-action "$SANDBOX/Later"

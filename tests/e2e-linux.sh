@@ -10,7 +10,7 @@ if pgrep -x -i obsidian >/dev/null 2>&1; then
     exit 1
 fi
 SANDBOX="$(mktemp -d)"
-trap 'pkill -f "$SANDBOX/bin/obsidian-busy" 2>/dev/null || true; rm -rf "$SANDBOX"' EXIT
+trap 'pkill -f "$SANDBOX/proc-name/obsidian" 2>/dev/null || true; rm -rf "$SANDBOX"' EXIT
 
 export HOME="$SANDBOX/home"
 unset XDG_CONFIG_HOME XDG_DATA_HOME
@@ -89,9 +89,16 @@ vault_id_for "$SANDBOX/Background" >/dev/null || die "background folder not regi
 pass "Nautilus 'inside folder' click works through the file:// link"
 
 # 5. Obsidian running: it is stopped, the vault is added, open vaults are kept open
-cp "$(command -v sleep)" "$SANDBOX/bin/obsidian-busy"
+# A small script named "obsidian" stands in for the app. (A renamed copy of
+# sleep does not work: some systems ship a sleep that refuses a new name.)
 mkdir -p "$SANDBOX/proc-name"
-ln -sf "$SANDBOX/bin/obsidian-busy" "$SANDBOX/proc-name/obsidian"
+cat >"$SANDBOX/proc-name/obsidian" <<'EOF'
+#!/bin/sh
+sleep "$1" &
+trap 'kill $! 2>/dev/null; exit 0' TERM INT
+wait
+EOF
+chmod +x "$SANDBOX/proc-name/obsidian"
 "$SANDBOX/proc-name/obsidian" 300 &
 sleep 0.3
 pgrep -x obsidian >/dev/null || die "could not start the fake running Obsidian"

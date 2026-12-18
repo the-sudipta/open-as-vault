@@ -1,0 +1,22 @@
+# Keep the right line endings, whatever Git settings the person cloning has.
+* text=auto eol=lf
+
+# Windows scripts must use CRLF.
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+*.psd1  text eol=crlf
+*.vbs   text eol=crlf
+
+# macOS and Linux scripts must use LF.
+*.sh       text eol=lf
+*.command  text eol=lf
+*.py       text eol=lf
+*.js       text eol=lf
+*.plist    text eol=lf
+*.wflow    text eol=lf
+
+# Binary files
+*.png binary
+*.ico binary
+*.zip binary

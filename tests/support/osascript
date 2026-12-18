@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Test stand-in for macOS osascript. Runs vault.js with Node, ignores dialogs.
+if [ "${1:-}" = "-l" ] && [ "${2:-}" = "JavaScript" ]; then
+    shift 2
+    exec node "$(dirname "$0")/jxa-shim.js" "$@"
+fi
+cat >/dev/null
+exit 0

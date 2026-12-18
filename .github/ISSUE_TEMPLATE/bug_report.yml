@@ -1,0 +1,50 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! The details below help to fix it quickly.
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: details
+    attributes:
+      label: System version and file manager
+      placeholder: "Windows 11 23H2 / macOS 14.5 / Ubuntu 24.04 with Files"
+  - type: dropdown
+    id: obsidian
+    attributes:
+      label: How is Obsidian installed?
+      options:
+        - Normal installer
+        - Custom folder
+        - Flatpak
+        - Snap
+        - AppImage
+        - .deb / .rpm / AUR
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you clicked, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log file
+      description: Paste the content of open-as-vault.log (see Troubleshooting in the README).
+      render: text

@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release, for example v1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that VERSION matches the tag
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [ "v$version" != "$TAG" ]; then
+            echo "VERSION is $version but the tag is $TAG" >&2
+            exit 1
+          fi
+
+      - name: Run the tests
+        run: |
+          python3 -m unittest discover -s tests
+          node --test tests/*.test.js
+          bash tests/e2e-linux.sh
+          bash tests/e2e-macos.sh
+
+      - name: Build release zips
+        run: bash tools/build-release.sh
+
+      - name: Write release notes from CHANGELOG.md
+        run: |
+          version="${TAG#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found && /^\[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          {
+            echo
+            echo "### Download"
+            echo
+            echo "| System | File |"
+            echo "| --- | --- |"
+            echo "| Windows 10 / 11 | \`open-as-vault-$version-windows.zip\` |"
+            echo "| macOS 11+ | \`open-as-vault-$version-macos.zip\` |"
+            echo "| Linux | \`open-as-vault-$version-linux.zip\` |"
+            echo
+            echo "Extract the zip, then double-click **Install**. See the README for details."
+          } >> notes.md
+          cat notes.md
+
+      - name: Publish the release
+        run: |
+          gh release create "$TAG" dist/*.zip dist/SHA256SUMS.txt \
+            --title "Open as Vault $TAG" --notes-file notes.md

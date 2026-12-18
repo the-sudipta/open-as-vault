@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Open as Vault for Obsidian"
+abstract: "A cross-platform tool that adds an 'Open as Obsidian Vault' entry to the right-click menu of Windows, macOS and Linux file managers, so any folder can be opened as an Obsidian vault."
+type: software
+authors:
+  - family-names: "Das"
+    given-names: "Sudipta Kumar"
+version: 1.0.0
+date-released: 2026-12-18
+license: MIT
+repository-code: "https://github.com/the-sudipta/open-as-vault"
+keywords:
+  - obsidian
+  - context menu
+  - note-taking
+  - productivity
+  - knowledge management
